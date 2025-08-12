@@ -1,0 +1,26 @@
+{
+  "recommendations": [
+    // Bun
+    "oven.bun-vscode",
+
+    // Tauri
+    "tauri-apps.tauri-vscode",
+
+    // Typescript
+    "mylesmurphy.prettify-ts",
+    "yoavbls.pretty-ts-errors",
+
+    // CSS
+    "bradlc.vscode-tailwindcss",
+
+    // TOML
+    "tamasfe.even-better-toml",
+
+    // Rust
+    "rust-lang.rust-analyzer",
+    "vadimcn.vscode-lldb",
+
+    // Linting & Formating
+    "biomejs.biome"
+  ]
+}

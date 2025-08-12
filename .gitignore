@@ -1,0 +1,48 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# NPM
+node_modules
+
+# Build outputs
+dist
+out
+.next
+.turbo
+*.local
+*.tsbuildinfo
+
+# Tauri
+src-tauri/binaries/*
+!src-tauri/binaries/.gitkeep
+
+# TypeScript
+*.tsbuildinfo
+
+# Environment
+.env
+.env.*
+!.env.template
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Misc
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.temp
+*.pem
+*.dump
+*.db
+*.enc
