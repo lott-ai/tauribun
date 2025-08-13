@@ -1,0 +1,10 @@
+{
+  "extends": "@tauribun/tsconfig/bun.json",
+  "compilerOptions": {
+    "paths": {
+      "@tauribun/orpc-adapter-stdio": ["./src"]
+    }
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}
