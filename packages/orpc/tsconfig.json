@@ -1,0 +1,6 @@
+{
+  "extends": "@tauribun/tsconfig/bun.json",
+  "compilerOptions": {},
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}

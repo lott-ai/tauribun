@@ -11,8 +11,9 @@
             "groups": [
               ":NODE:",
               ":BUN:",
-              ":PACKAGE:",
+              [":PACKAGE:", "!@tauribun/**/*"],
               ":BLANK_LINE:",
+              ["@tauribun/**/*"],
               ":ALIAS:",
               ":PATH:"
             ]

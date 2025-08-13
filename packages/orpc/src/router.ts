@@ -2,11 +2,11 @@ import { os } from "@orpc/server";
 import * as z from "zod";
 
 export const router = {
-  sayHello: os
+  ping: os
     .route({
       method: "POST",
       path: "/",
-      summary: "Say hello",
+      summary: "Ping-pong",
     })
     .input(
       z.object({
@@ -19,9 +19,9 @@ export const router = {
       })
     )
     .handler(async () => {
-      console.log("sayHello.context");
+      console.log("router.ping()");
       return {
-        message: "Hello, world!",
+        message: "Pong!",
       };
     }),
 };

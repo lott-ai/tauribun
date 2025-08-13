@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "identifier": "com.tauribun.app",
   "build": {
-    "beforeDevCommand": "bun run ./scripts/dev.ts",
-    "beforeBuildCommand": "bun run ./scripts/build.ts",
+    "beforeDevCommand": "bun run scripts/build.ts --watch",
+    "beforeBuildCommand": "bun run scripts/build.ts",
     "devUrl": "http://localhost:1420",
-    "frontendDist": "../out"
+    "frontendDist": "../../frontend/out"
   },
   "app": {
     "windows": [

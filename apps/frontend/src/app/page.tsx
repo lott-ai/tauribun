@@ -3,25 +3,26 @@
 import Image from "next/image";
 import { useCallback, useRef } from "react";
 
-import { type Client, createSidecarClient } from "@/shared/orpc/client";
+import { type Client, createClient } from "@tauribun/orpc/client";
+import tauriLogo from "@/images/tauri.svg";
 
 export default function Home() {
   const clientRef = useRef<Client | null>(null);
 
   if (!clientRef.current && typeof window !== "undefined") {
-    clientRef.current = createSidecarClient("binaries/bun");
+    clientRef.current = createClient("binaries/bun");
   }
 
   const handleClick = useCallback(() => {
     clientRef.current
-      ?.sayHello({
+      ?.ping({
         message: "hello",
       })
       .then((response) => {
-        console.log("sayHello.response", response);
+        console.log("ping.response", response);
       })
       .catch((error) => {
-        console.error("sayHello.error", error);
+        console.error("ping.error", error);
       });
   }, []);
 
@@ -30,8 +31,8 @@ export default function Home() {
       <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
         <Image
           className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
+          src={tauriLogo}
+          alt="Tauri logo"
           width={180}
           height={38}
           priority
@@ -43,7 +44,7 @@ export default function Home() {
             onClick={handleClick}
             title="Ping the Bun sidecar"
           >
-            Start the Bun sidecar server
+            Ping the Bun sidecar
           </button>
         </div>
       </main>

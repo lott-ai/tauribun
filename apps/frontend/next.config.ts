@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
-
 const internalHost = process.env.TAURI_DEV_HOST || "localhost";
+const port = process.env.PORT || 1420;
 
 const nextConfig: NextConfig = {
   // Ensure Next.js uses SSG instead of SSR
@@ -14,9 +14,7 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   // Configure assetPrefix or else the server won't properly resolve your assets.
-  assetPrefix: isProd
-    ? undefined
-    : `http://${internalHost}:${process.env.FRONTEND_PORT}`,
+  assetPrefix: isProd ? undefined : `http://${internalHost}:${port}`,
 };
 
 export default nextConfig;
