@@ -27,15 +27,15 @@
       "**",
       "!**/bun.lock",
       "!**/*.db",
-      "!**/.next/**",
-      "!**/.turbo/**",
-      "!**/dist/**",
-      "!**/build/**",
-      "!**/out/**",
-      "!**/target/**",
-      "!**/binaries/**",
-      "!**/node_modules/**",
-      "!**/migrations/**",
+      "!**/.next",
+      "!**/.turbo",
+      "!**/dist",
+      "!**/build",
+      "!**/out",
+      "!**/target",
+      "!**/binaries",
+      "!**/node_modules",
+      "!**/migrations",
       "!**/globals.css",
       "!**/*.tsbuildinfo"
     ]
@@ -105,6 +105,9 @@
     },
     "linter": {
       "enabled": true
+    },
+    "parser": {
+      "tailwindDirectives": true
     }
   }
 }
