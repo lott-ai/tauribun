@@ -15,8 +15,9 @@ out
 *.tsbuildinfo
 
 # Tauri
-src-tauri/binaries
-!src-tauri/binaries/.gitkeep
+**/src-tauri/binaries/
+**/src-tauri/gen/schemas/
+**/src-tauri/target/
 
 # TypeScript
 *.tsbuildinfo

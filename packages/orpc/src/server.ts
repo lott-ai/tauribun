@@ -1,6 +1,6 @@
 import { createRouterClient } from "@orpc/server";
+import { RPCHandler } from "orpc-adapter-stdio/server";
 
-import { RPCHandler } from "@tauribun/orpc-adapter-stdio/server";
 import { router } from "./router";
 
 export function createServer() {

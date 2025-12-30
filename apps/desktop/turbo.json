@@ -6,6 +6,9 @@
       "dependsOn": ["^build", "frontend#build"],
       "cache": false
     },
+    "build.sidecar": {
+      "outputs": ["src-tauri/binaries/**"]
+    },
     "dev": {
       "cache": false,
       "persistent": true,

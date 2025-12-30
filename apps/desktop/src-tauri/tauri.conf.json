@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "identifier": "com.tauribun.app",
   "build": {
+    "additionalWatchFolders": ["src-tauri/binaries"],
     "beforeDevCommand": "bun run scripts/build.ts --watch",
     "beforeBuildCommand": "bun run scripts/build.ts",
     "devUrl": "http://localhost:1420",
