@@ -1,10 +1,10 @@
 {
   "extends": "@tauribun/tsconfig/nextjs.json",
   "compilerOptions": {
-    "rootDir": ".",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@tauribun/design-system/*": ["../../packages/design-system/src/*"]
     }
   },
   "include": [

@@ -27,24 +27,6 @@
     "clientKind": "git",
     "useIgnoreFile": true
   },
-  "files": {
-    "includes": [
-      "**",
-      "!**/bun.lock",
-      "!**/*.db",
-      "!**/.next",
-      "!**/.turbo",
-      "!**/dist",
-      "!**/build",
-      "!**/out",
-      "!**/target",
-      "!**/binaries",
-      "!**/node_modules",
-      "!**/migrations",
-      "!**/globals.css",
-      "!**/*.tsbuildinfo"
-    ]
-  },
   "linter": {
     "enabled": true,
     "rules": {
@@ -52,6 +34,9 @@
       "suspicious": {
         "recommended": true,
         "noExplicitAny": "error"
+      },
+      "a11y": {
+        "noStaticElementInteractions": "off"
       },
       "style": {
         "recommended": true,

@@ -1,7 +1,9 @@
-"use client";
+import "@/styles/globals.css";
 
 import { Geist, Geist_Mono } from "next/font/google";
-import "@/styles/globals.css";
+
+import { ThemeProvider } from "@tauribun/design-system/providers/theme";
+import ReactQueryProvider from "@/components/providers/react-query";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,11 +21,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} antialiased font-mono`}
+    >
+      <body>
+        <ThemeProvider>
+          <ReactQueryProvider>{children}</ReactQueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
