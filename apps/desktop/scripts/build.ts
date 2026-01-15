@@ -4,13 +4,6 @@ import process from "node:process";
 import type { Build } from "bun";
 import { $ } from "bun";
 
-function isSupportedTarget(target: string): target is Build.Target {
-  if (!["darwin", "linux", "win32"].includes(process.platform)) return false;
-  if (!["x64", "arm64"].includes(process.arch)) return false;
-  if ("bun-windows-arm64" === target) return false;
-  return true;
-}
-
 const args = Bun.argv.slice(2);
 const watch = args.includes("--watch");
 
@@ -18,6 +11,13 @@ const rustInfo = await $`rustc -vV`.text();
 const targetTriple = /host: (\S+)/g.exec(rustInfo)?.[1];
 if (!targetTriple) {
   console.error("Failed to determine platform target triple");
+}
+
+function isSupportedTarget(target: string): target is Build.Target {
+  if (!["darwin", "linux", "win32"].includes(process.platform)) return false;
+  if (!["x64", "arm64"].includes(process.arch)) return false;
+  if ("bun-windows-arm64" === target) return false;
+  return true;
 }
 
 /**

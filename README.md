@@ -65,7 +65,7 @@ This architecture keeps your Rust code minimal (just the Tauri shell) while allo
 ### Prerequisites
 
 - [Bun](https://bun.sh/) (v1.3.5 or later)
-- [Rust](https://rustup.rs/) (for Tauri compilation)
+- [Rust](https://rustup.rs/) (v1.84.0 or later)
 - Platform-specific dependencies for Tauri:
   - **macOS:** Xcode Command Line Tools
   - **Windows:** Microsoft Visual Studio C++ Build Tools
@@ -209,12 +209,9 @@ Bun can compile TypeScript directly to a single executable binary. This means:
 
 ### Why oRPC over stdio?
 
-Using stdio for IPC (inter-process communication) is:
+Tauri only supports stdio for communication between the frontend and the sidecar.
 
-- **Fast** — No network overhead, direct pipe communication
-- **Secure** — No open ports, no network attack surface
-- **Simple** — Works on all platforms without configuration
-- **Type-safe** — oRPC provides end-to-end TypeScript types
+Tauribun uses [orpc-adapter-stdio](https://github.com/lott-ai/orpc-adapter-stdio) to adapt messages for [oRPC](https://github.com/middleapi/orpc).
 
 ## Contributing
 

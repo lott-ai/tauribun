@@ -17,10 +17,10 @@
     "tamasfe.even-better-toml",
 
     // Rust
-    "rust-lang.rust-analyzer",
     "vadimcn.vscode-lldb",
 
     // Linting & Formating
-    "biomejs.biome"
+    "biomejs.biome",
+    "rust-lang.rust"
   ]
 }

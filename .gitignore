@@ -13,6 +13,8 @@ out
 .turbo
 *.local
 *.tsbuildinfo
+next-env.d.ts
+*.bun-build
 
 # Tauri
 **/src-tauri/binaries/

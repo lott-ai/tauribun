@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import Image from "next/image";
 
 import { Button } from "@tauribun/design-system/components/ui/button";
-import tauriLogo from "@/images/tauri.svg";
+import tauribunLogo from "@/images/tauribun.png";
 import { orpc } from "@/lib/orpc";
 
 export default function Home() {
@@ -23,9 +23,8 @@ export default function Home() {
     <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20)">
       <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
         <Image
-          className="dark:invert"
-          src={tauriLogo}
-          alt="Tauri logo"
+          src={tauribunLogo}
+          alt="Tauribun logo"
           width={180}
           height={38}
           priority

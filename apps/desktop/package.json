@@ -15,7 +15,7 @@
   "devDependencies": {
     "@tauri-apps/cli": "2.9.6",
     "@tauribun/tsconfig": "workspace:*",
-    "@types/bun": "^1.3.5",
+    "@types/bun": "^1.3.6",
     "typescript": "5.9.3"
   }
 }
