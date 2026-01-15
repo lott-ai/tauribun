@@ -7,7 +7,7 @@
     "additionalWatchFolders": ["src-tauri/binaries"],
     "beforeDevCommand": "bun run scripts/build.ts --watch",
     "beforeBuildCommand": "bun run scripts/build.ts",
-    "devUrl": "http://localhost:1420",
+    "devUrl": "http://localhost:3000",
     "frontendDist": "../../frontend/out"
   },
   "app": {
