@@ -11,24 +11,27 @@
 <p align="center">
   <a href="#features">Features</a> •
   <a href="#how-it-works">How It Works</a> •
-  <a href="#getting-started">Getting Started</a> •
-  <a href="#project-structure">Project Structure</a> •
-  <a href="#development">Development</a> •
-  <a href="#building">Building</a>
+  <a href="#installation">Installation</a> •
+  <a href="#usage">Usage</a> •
+  <a href="#faq">FAQ</a>
 </p>
 
 ---
 
 ## What is Tauribun?
 
-Tauribun is a template for building **Tauri desktop applications** running **Bun** as a sidecar. If you love how light and fast Tauri is, but prefer writing backend logic in TypeScript instead of Rust, this template is for you.
+Tauribun is a Tauri plugin and template for building **Tauri desktop applications** with **Bun** running as a sidecar. If you love how light and fast Tauri is, but prefer writing backend logic in TypeScript instead of Rust, this is for you.
 
-Tauribun connects your frontend to your Bun backend via **oRPC over stdio**, giving you:
+Tauribun connects your frontend to your Bun backend via **oRPC over stdio**, giving you full-stack TypeScript with native performance.
+
+## Features
 
 - 🚀 **Native performance** — Bun compiles to a single executable
 - 📦 **Tiny bundle size** — Tauri's minimal footprint + Bun's efficient runtime
 - 🔒 **Type safety** — End-to-end TypeScript with oRPC
 - 🎨 **Full-stack TypeScript** — No context switching between languages
+- ⚡ **Fast startup** — ~10ms sidecar startup time
+- 🔌 **Simple integration** — Tauri plugin handles sidecar lifecycle
 
 ## How It Works
 
@@ -37,7 +40,7 @@ Tauribun connects your frontend to your Bun backend via **oRPC over stdio**, giv
 │                     Tauri Application                       │
 ├─────────────────────────────────────────────────────────────┤
 │  ┌─────────────────────┐     ┌─────────────────────────┐   │
-│  │   Next.js Frontend  │◄───►│   Bun Sidecar Binary    │   │
+│  │   React Frontend    │◄───►│   Bun Sidecar Binary    │   │
 │  │   (Webview)         │     │   (TypeScript backend)  │   │
 │  │                     │     │                         │   │
 │  │   • React UI        │     │   • oRPC Router         │   │
@@ -58,85 +61,64 @@ Tauribun connects your frontend to your Bun backend via **oRPC over stdio**, giv
 3. Bun sidecar processes the request and writes the response to stdout
 4. Frontend receives the response and updates the UI
 
-This architecture keeps your Rust code minimal (just the Tauri shell) while allowing you to write all your business logic in TypeScript.
+This architecture keeps your Rust code minimal (just the Tauri plugin) while allowing you to write all your business logic in TypeScript.
 
-## Getting Started
+## Installation
 
 ### Prerequisites
 
-- [Bun](https://bun.sh/) (v1.3.5 or later)
-- [Rust](https://rustup.rs/) (v1.84.0 or later)
-- Platform-specific dependencies for Tauri:
-  - **macOS:** Xcode Command Line Tools
-  - **Windows:** Microsoft Visual Studio C++ Build Tools
-  - **Linux:** See [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
+- [Bun](https://bun.sh/) (v1.3.6 or later)
+- [Rust](https://rustup.rs/) (v1.77.2 or later)
+- Platform-specific dependencies for Tauri: [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
 
-### Installation
+### Quick Start
 
 ```bash
 # Clone the repository
-git clone https://github.com/shipworthy/tauribun.git
+git clone https://github.com/lott-ai/tauribun.git
 cd tauribun
 
 # Install dependencies
 bun install
-```
 
-## Project Structure
-
-```
-tauribun/
-├── apps/
-│   ├── desktop/              # Tauri desktop application
-│   │   ├── src/              # Sidecar TypeScript source
-│   │   │   └── main.ts       # Sidecar entry point
-│   │   ├── scripts/          # Build scripts
-│   │   │   └── build.ts      # Compiles Bun sidecar
-│   │   └── src-tauri/        # Tauri configuration & Rust
-│   │       ├── binaries/     # Compiled sidecar binaries
-│   │       ├── src/          # Minimal Rust code
-│   │       └── tauri.conf.json
-│   │
-│   └── frontend/             # Next.js frontend
-│       └── src/
-│           ├── app/          # Next.js app router
-│           ├── components/   # React components
-│           ├── lib/          # Utilities (oRPC client)
-│           └── styles/       # Global styles
-│
-├── packages/
-│   ├── design-system/        # Shared UI components (shadcn/ui)
-│   ├── orpc/                 # oRPC router, client, and server
-│   │   ├── router.ts         # Define your RPC procedures here
-│   │   ├── client.ts         # Frontend oRPC client
-│   │   └── server.ts         # Sidecar oRPC server
-│   └── tsconfig/             # Shared TypeScript configurations
-│
-├── biome.json                # Biome linter/formatter config
-├── turbo.json                # Turborepo configuration
-└── package.json              # Root package.json
-```
-
-## Development
-
-Start the development server with hot-reload:
-
-```bash
+# Run the example app
 bun run dev
 ```
 
-This runs both the Next.js frontend (port 3000) and Tauri with the sidecar. Changes to the sidecar source files will trigger a rebuild.
+### Adding to an Existing Tauri Project
 
-### Adding RPC Procedures
+Install the plugin:
 
-Define your backend procedures in `packages/orpc/src/router.ts`:
+```bash
+# Add the Rust plugin to your Tauri app
+cargo add tauri-plugin-tauribun
+
+# Add the TypeScript package
+bun add tauri-plugin-tauribun
+```
+
+Register the plugin in your Tauri app (`src-tauri/src/lib.rs`):
+
+```rust
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_tauribun::init())
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
+```
+
+## Usage
+
+### Defining Backend Procedures
+
+Create your oRPC router in your Bun sidecar (`src-bun/router.ts`):
 
 ```typescript
 import { os } from "@orpc/server";
 import * as z from "zod";
 
 export const router = {
-  // Add your procedures here
   greet: os
     .route({
       method: "POST",
@@ -148,53 +130,57 @@ export const router = {
     .handler(async ({ input }) => {
       return { greeting: `Hello, ${input.name}!` };
     }),
+    
+  // Add more procedures here
+  getSystemInfo: os
+    .route({
+      method: "GET",
+      path: "/system-info",
+    })
+    .output(z.object({ 
+      platform: z.string(),
+      arch: z.string(),
+    }))
+    .handler(async () => {
+      return { 
+        platform: process.platform,
+        arch: process.arch,
+      };
+    }),
 };
 ```
 
-Then call them from your frontend:
+### Calling from the Frontend
 
-```typescript
-const { mutate } = useMutation(
-  orpc.greet.mutationOptions({
-    onSuccess: (data) => console.log(data.greeting),
-  })
-);
+Use TanStack Query with oRPC for type-safe calls:
 
-mutate({ name: "World" });
+```tsx
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { orpc } from "./orpc-client";
+
+function App() {
+  // Query example
+  const { data: systemInfo } = useQuery(
+    orpc.getSystemInfo.queryOptions()
+  );
+
+  // Mutation example
+  const { mutate: greet } = useMutation(
+    orpc.greet.mutationOptions({
+      onSuccess: (data) => console.log(data.greeting),
+    })
+  );
+
+  return (
+    <div>
+      <p>Platform: {systemInfo?.platform}</p>
+      <button onClick={() => greet({ name: "World" })}>
+        Say Hello
+      </button>
+    </div>
+  );
+}
 ```
-
-## Scripts
-
-| Command | Description |
-|---------|-------------|
-| `bun run dev` | Start development server with hot-reload |
-| `bun run build` | Build for production |
-| `bun run typecheck` | Run TypeScript type checking |
-| `bun run lint` | Lint with Biome |
-| `bun run lint.fix` | Lint and auto-fix issues |
-
-## Building
-
-Build the production application:
-
-```bash
-bun run build
-```
-
-This will:
-1. Compile the Bun sidecar to a native executable
-2. Build the Next.js frontend (static export)
-3. Bundle everything into a Tauri application
-
-The output will be in `apps/desktop/src-tauri/target/release/`.
-
-### Cross-Platform Builds
-
-The sidecar is compiled for the current platform by default. The build script automatically detects:
-
-- **macOS:** `bun-aarch64-apple-darwin` or `bun-x86_64-apple-darwin`
-- **Windows:** `bun-x86_64-pc-windows-msvc.exe`
-- **Linux:** `bun-x86_64-unknown-linux-gnu` or `bun-aarch64-unknown-linux-gnu`
 
 ## FAQ
 
@@ -209,19 +195,27 @@ Bun can compile TypeScript directly to a single executable binary. This means:
 
 ### Why oRPC over stdio?
 
-Tauri only supports stdio for communication between the frontend and the sidecar.
+Tauri's sidecar communication is limited to stdio. Tauribun uses [orpc-adapter-stdio](https://github.com/lott-ai/orpc-adapter-stdio) to adapt messages for [oRPC](https://github.com/unnoq/orpc), providing end-to-end type safety between your frontend and backend.
 
-Tauribun uses [orpc-adapter-stdio](https://github.com/lott-ai/orpc-adapter-stdio) to adapt messages for [oRPC](https://github.com/middleapi/orpc).
+### What can I do in the Bun sidecar?
+
+Anything you can do in Node.js/Bun:
+
+- File system operations
+- SQLite database (Bun has built-in SQLite)
+- HTTP requests to external APIs
+- Spawn child processes
+- Access environment variables
+- And more...
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details on:
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+- Setting up the development environment
+- Understanding the project structure
+- Running tests and linting
+- Submitting pull requests
 
 ## License
 
@@ -230,5 +224,5 @@ This project is open source and available under the [MIT License](LICENSE).
 ---
 
 <p align="center">
-  Created by <a href="https://github.com/shipworthy">ShipWorthy</a> ⛵️
+  Created by <a href="https://github.com/lott-ai">ShipWorthy</a> ⛵️
 </p>

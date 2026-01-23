@@ -1,0 +1,125 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+# Prevent multiple releases from starting at the same time.
+concurrency:
+  group: release
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  check-version:
+    name: Check version
+    runs-on: ubuntu-latest
+    if: github.repository == 'lott-ai/tauribun'
+    outputs:
+      changed: ${{ steps.version_check.outputs.changed }}
+      version: ${{ steps.version_check.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check if version changed
+        id: version_check
+        run: |
+          # Get current version
+          CURRENT_VERSION=$(jq -r '.version' packages/tauri-plugin-tauribun/package.json)
+          echo "version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
+          
+          # Get previous version from last commit
+          git show HEAD~1:packages/tauri-plugin-tauribun/package.json > /tmp/prev_package.json 2>/dev/null || echo '{"version":"0.0.0"}' > /tmp/prev_package.json
+          PREVIOUS_VERSION=$(jq -r '.version' /tmp/prev_package.json)
+          
+          echo "Current version: $CURRENT_VERSION"
+          echo "Previous version: $PREVIOUS_VERSION"
+          
+          if [ "$CURRENT_VERSION" != "$PREVIOUS_VERSION" ]; then
+            echo "Version changed from $PREVIOUS_VERSION to $CURRENT_VERSION"
+            echo "changed=true" >> $GITHUB_OUTPUT
+          else
+            echo "Version unchanged"
+            echo "changed=false" >> $GITHUB_OUTPUT
+          fi
+
+  release:
+    name: Release the bun
+    needs: [ci, check-version]
+    runs-on: ubuntu-latest
+    if: github.repository == 'lott-ai/tauribun' && needs.check-version.outputs.changed == 'true'
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup environment
+        uses: ./.github/actions/setup
+
+      - name: Update Cargo.toml version
+        run: |
+          cd packages/tauri-plugin-tauribun
+          sed -i 's/^version = ".*"/version = "${{ needs.check-version.outputs.version }}"/' Cargo.toml
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Publish to NPM
+        working-directory: packages/tauri-plugin-tauribun
+        run: |
+          npm publish --provenance --access public 2>&1 | tee /tmp/npm-publish.log || {
+            if grep -q "cannot publish over the previously published versions" /tmp/npm-publish.log; then
+              echo "Version already published, skipping"
+              exit 0
+            fi
+            exit 1
+          }
+
+      - name: Publish to crates.io
+        working-directory: packages/tauri-plugin-tauribun
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          cargo publish --allow-dirty 2>&1 | tee /tmp/cargo-publish.log || {
+            if grep -q "is already uploaded" /tmp/cargo-publish.log; then
+              echo "Version already published, skipping"
+              exit 0
+            fi
+            exit 1
+          }
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.check-version.outputs.version }}
+          name: v${{ needs.check-version.outputs.version }}
+          body: |
+            ## tauri-plugin-tauribun ${{ needs.check-version.outputs.version }}
+
+            ### Installation
+
+            **NPM:**
+            ```bash
+            bun add tauri-plugin-tauribun@${{ needs.check-version.outputs.version }}
+            ```
+
+            **Cargo:**
+            ```toml
+            tauri-plugin-tauribun = "${{ needs.check-version.outputs.version }}"
+            ```
+          draft: false
+          prerelease: ${{ contains(needs.check-version.outputs.version, '-') }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

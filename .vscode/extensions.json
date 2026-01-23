@@ -21,6 +21,8 @@
 
     // Linting & Formating
     "biomejs.biome",
-    "rust-lang.rust"
+    "rust-lang.rust",
+    "github.vscode-github-actions",
+    "rust-lang.rust-analyzer"
   ]
 }

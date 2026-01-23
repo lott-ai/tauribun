@@ -1,0 +1,32 @@
+{
+  "$schema": "../../node_modules/turbo/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build", "build.frontend", "build.backend"],
+      "cache": false
+    },
+    "build.sidecar": {
+      "outputs": ["src-tauri/binaries/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "with": ["dev.frontend", "dev.backend"]
+    },
+    "dev.frontend": {
+      "cache": false,
+      "persistent": true
+    },
+    "dev.backend": {
+      "cache": false,
+      "persistent": true
+    },
+    "build.backend": {
+      "cache": false
+    },
+    "build.frontend": {
+      "cache": false
+    }
+  }
+}

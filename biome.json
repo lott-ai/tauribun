@@ -1,5 +1,8 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": ["**", "!packages/tauri-plugin-tauribun/permissions/*"]
+  },
   "assist": {
     "enabled": true,
     "actions": {
@@ -9,11 +12,10 @@
           "level": "on",
           "options": {
             "groups": [
-              ":NODE:",
               ":BUN:",
-              [":PACKAGE:", "!@tauribun/**/*"],
+              ":NODE:",
+              ":PACKAGE:",
               ":BLANK_LINE:",
-              ["@tauribun/**/*"],
               ":ALIAS:",
               ":PATH:"
             ]

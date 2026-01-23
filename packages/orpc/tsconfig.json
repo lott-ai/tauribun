@@ -1,8 +1,0 @@
-{
-  "extends": "@tauribun/tsconfig/bun.json",
-  "compilerOptions": {
-    "lib": ["ESNext", "DOM", "DOM.iterable", "DOM.AsyncIterable"]
-  },
-  "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "dist"]
-}

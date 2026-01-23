@@ -18,11 +18,13 @@ next-env.d.ts
 
 # Tauri
 **/src-tauri/binaries/
+**/src-tauri/dist/
 **/src-tauri/gen/schemas/
 **/src-tauri/target/
 
 # TypeScript
 *.tsbuildinfo
+next-env.d.ts
 
 # Environment
 .env
@@ -35,6 +37,7 @@ next-env.d.ts
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+.cursor/
 
 # Misc
 .idea
@@ -49,3 +52,7 @@ next-env.d.ts
 *.dump
 *.db
 *.enc
+
+# Cargo
+/target/
+/gen/schemas
