@@ -27,7 +27,7 @@ bun install
 Start the Tauri app with hot-reload for both frontend and backend:
 
 ```bash
-bun dev
+bun run dev
 ```
 
 This runs `tauri dev` which starts:
@@ -41,10 +41,10 @@ You can also run the frontend and backend separately:
 
 ```bash
 # Run frontend only with hot-reload
-bun dev.frontend
+bun run dev.frontend
 
 # Build backend with watch mode
-bun dev.backend
+bun run dev.backend
 ```
 
 ### Production Build
@@ -52,14 +52,14 @@ bun dev.backend
 Build the complete Tauri application:
 
 ```bash
-bun build
+bun run build
 ```
 
 ## Key Integration Files
 
 ### Frontend
 
-#### `src/APITester.tsx`
+#### [src/APITester.tsx](./src/APITester.tsx)
 
 The main React component demonstrating how to communicate with the Bun backend:
 
@@ -79,7 +79,7 @@ Key features:
 
 ### Backend (Bun)
 
-#### `src-bun/main.ts`
+#### [src-bun/main.ts](./src-bun/main.ts)
 
 The Bun server entry point that creates the server instance:
 
@@ -95,7 +95,7 @@ Key features:
 - The server name (`"bun-server"`) must match the client name in the frontend
 - Passes the oRPC router to handle incoming requests
 
-#### `src-bun/router.ts`
+#### [src-bun/router.ts](./src-bun/router.ts)
 
 Defines the API procedures using [oRPC](https://orpc.unnoq.com/):
 
@@ -127,7 +127,7 @@ Key features:
 
 ### Tauri Integration
 
-#### `src-tauri/src/lib.rs`
+#### [src-tauri/src/lib.rs](./src-tauri/src/lib.rs)
 
 Registers the tauribun plugin with Tauri:
 
@@ -137,17 +137,38 @@ tauri::Builder::default()
     // ...
 ```
 
-#### `src-tauri/tauri.conf.json`
+#### [src-tauri/capabilities/default.json](./src-tauri/capabilities/default.json)
 
-Configures the bundled Bun binary:
+Include the plugin capabilities to allow spawning the Bun server:
 
 ```json
 {
+  "permissions": [
+    "tauribun:default"
+  ]
+}
+```
+
+#### [src-tauri/tauri.conf.json](./src-tauri/tauri.conf.json)
+
+Compile the Bun backend to an executable binary and include it in your Tauri config:
+
+```json
+{
+  "build": {
+    "additionalWatchFolders": ["binaries"],
+    "beforeDevCommand": "bun build --compile --watch ./src-bun/main.ts",
+    "beforeBuildCommand": "bun build --compile ./src-bun/main.ts",
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:3000"
+  },
   "bundle": {
     "externalBin": ["binaries/bun-server"]
   }
 }
 ```
+
+You can also extract the Bun build command to a script (see [scripts/build.ts](./scripts/build.ts)) and setup [turbo.json](./turbo.json) to build the frontend and backend together.
 
 ## Architecture
 

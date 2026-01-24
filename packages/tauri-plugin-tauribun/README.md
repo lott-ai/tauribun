@@ -1,31 +1,30 @@
-# Tauri Plugin Tauribun
+<p align="center">
+  <img src="https://raw.githubusercontent.com/lott-ai/tauribun/main/public/assets/tauribun.png" alt="tauribun logo" width="128" height="128" />
+</p>
 
-A Tauri v2 plugin for managing Bun sidecars with type-safe oRPC communication.
+<h1 align="center">tauri-plugin-tauribun</h1>
+
+<p align="center">
+  <strong>Build lightweight, blazing-fast desktop apps with Tauri + Bun</strong>
+</p>
 
 ## Installation
 
-### Rust
+```bash
+# Add the Rust plugin to your Tauri app
+cargo add tauri-plugin-tauribun
 
-Add the plugin to your Tauri app's `Cargo.toml`:
-
-```toml
-[dependencies]
-tauri-plugin-bun = { path = "path/to/tauri-plugin-bun" }
+# Add the TypeScript package
+bun add tauri-plugin-tauribun
 ```
+
+### Rust
 
 Register the plugin in your `lib.rs`:
 
 ```rust
 tauri::Builder::default()
     .plugin(tauri_plugin_tauribun::init())
-```
-
-### JavaScript
-
-Add the plugin API to your frontend:
-
-```bash
-bun add tauri-plugin-tauribun
 ```
 
 ### Capabilities
@@ -40,6 +39,25 @@ Add the plugin permissions to your capabilities file:
 }
 ```
 
+### Tauri config
+
+Compile your Bun backend to an executable binary and add it to your Tauri config (`src-tauri/tauri.conf.json`):
+
+```json
+{
+  "build": {
+    "additionalWatchFolders": ["binaries"],
+    "beforeDevCommand": "bun build --compile --watch ./src-bun/main.ts",
+    "beforeBuildCommand": "bun build --compile ./src-bun/main.ts",
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:3000"
+  },
+  "bundle": {
+    "externalBin": ["binaries/my-server"]
+  }
+}
+```
+
 ## Usage
 
 ### Server (Bun Sidecar)
@@ -47,8 +65,9 @@ Add the plugin permissions to your capabilities file:
 Define your RPC procedures and call `createServer()` to start the server:
 
 ```ts
-// main.ts (sidecar entry point)
-import { createServer, os } from 'tauri-plugin-tauribun';
+// src-bun/main.ts (sidecar entry point)
+import { createServer } from 'tauri-plugin-tauribun';
+import { os } from "@orpc/server";
 import * as z from "zod";
 
 const router = {
@@ -73,24 +92,23 @@ export type Router = typeof router;
 
 ### Client (Frontend)
 
-Use `createClient()` or `createQueryClient()` for TanStack Query integration:
-
-```ts
-// lib/orpc.ts
-import { createQueryClient } from 'tauri-plugin-tauribun';
-import type { Router } from './server';
-
-export const orpc = createQueryClient<Router>('my-server');
-```
+Use `createClient()` to spawn and connect to the Bun server:
 
 ```tsx
-// In a React component
 import { useMutation } from '@tanstack/react-query';
-import { orpc } from './lib/orpc';
+import { createTanstackQueryUtils } from '@orpc/tanstack-query';
+import { createClient } from 'tauri-plugin-tauribun';
+import type { Router } from './server';
+
+// Create a typed client that spawns and connects to the Bun server
+const client = createClient<Router>('my-server');
+
+// Create utils to use with Tanstack Query
+const tanstackQueryUtils = createTanstackQueryUtils(client.orpc);
 
 function PingButton() {
   const { mutate } = useMutation(
-    orpc.ping.mutationOptions({
+    tanstackQueryUtils.ping.mutationOptions({
       onSuccess: (data) => console.log(data.message),
     })
   );
@@ -131,15 +149,7 @@ Creates an oRPC server in the Bun sidecar.
 Creates an oRPC client connected to a sidecar.
 
 - `name`: Server name to connect to
-- `options.binaryPath`: Path to sidecar binary (default: `"binaries/bun"`)
-
-### `createQueryClient<T>(name, options?)`
-
-Creates a TanStack Query-enabled oRPC client.
-
-### `disconnectClient(name)`
-
-Disconnects and cleans up a client connection.
+- `options.binaryPath`: Path to sidecar binary (default: `"binaries/{name}"`)
 
 ## Architecture
 
@@ -152,3 +162,16 @@ Frontend (WebView)
 ```
 
 Communication happens via stdio using oRPC's stdio adapter.
+
+## License
+
+MIT
+
+## Contributing
+
+Contributions are welcome! Please see the [CONTRIBUTING.md](https://github.com/lott-ai/tauribun/blob/main/CONTRIBUTING.md) file for details.
+
+## Credits
+
+- [Tauri](https://tauri.app)
+- [Bun](https://bun.sh)

@@ -24,6 +24,8 @@ Tauribun is a Tauri plugin and template for building **Tauri desktop application
 
 Tauribun connects your frontend to your Bun backend via **oRPC over stdio**, giving you full-stack TypeScript with native performance.
 
+> **🤩 Want to see it in action?** Check out the [example app](./examples/tauribun/) for a complete working implementation with React, TanStack Query, and shadcn/ui.
+
 ## Features
 
 - 🚀 **Native performance** — Bun compiles to a single executable
@@ -69,23 +71,9 @@ This architecture keeps your Rust code minimal (just the Tauri plugin) while all
 
 - [Bun](https://bun.sh/) (v1.3.6 or later)
 - [Rust](https://rustup.rs/) (v1.77.2 or later)
-- Platform-specific dependencies for Tauri: [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
+- [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
 
 ### Quick Start
-
-```bash
-# Clone the repository
-git clone https://github.com/lott-ai/tauribun.git
-cd tauribun
-
-# Install dependencies
-bun install
-
-# Run the example app
-bun run dev
-```
-
-### Adding to an Existing Tauri Project
 
 Install the plugin:
 
@@ -108,11 +96,53 @@ pub fn run() {
 }
 ```
 
+Include the plugin capabilities in your Tauri config (`src-tauri/capabilities/default.json`):
+
+```json
+{
+  "permissions": [
+    "tauribun:default"
+  ]
+}
+```
+
 ## Usage
 
-### Defining Backend Procedures
+### Add Bun binary in Tauri config
 
-Create your oRPC router in your Bun sidecar (`src-bun/router.ts`):
+Compile your Bun backend to an executable binary and add it to your Tauri config (`src-tauri/tauri.conf.json`):
+
+```json
+{
+  "build": {
+    "additionalWatchFolders": ["binaries"],
+    "beforeDevCommand": "bun build --compile --watch ./src-bun/main.ts",
+    "beforeBuildCommand": "bun build --compile ./src-bun/main.ts",
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:3000"
+  },
+  "bundle": {
+    "externalBin": ["binaries/bun-server"]
+  }
+}
+```
+
+You can also extract the build command to a script (see [examples/tauribun/scripts/build.ts](./examples/tauribun/scripts/build.ts)).
+
+### Create the Backend server
+
+Create your oRPC server in your Bun backend (`src-bun/main.ts`):
+
+```typescript
+import { createServer } from "tauri-plugin-tauribun";
+import { router } from "./router";
+
+createServer("bun-server", router);
+```
+
+### Define Backend Procedures
+
+Create your [oRPC router](https://orpc.dev/docs/router) in your Bun backend (`src-bun/router.ts`):
 
 ```typescript
 import { os } from "@orpc/server";
@@ -148,15 +178,29 @@ export const router = {
       };
     }),
 };
+
+export type Router = typeof router;
 ```
 
-### Calling from the Frontend
+### Call Procedures from the Frontend
 
-Use TanStack Query with oRPC for type-safe calls:
+Use TanStack Query (or call directly with the oRPC client) for type-safe calls:
 
 ```tsx
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { orpc } from "./orpc-client";
+import { createClient } from "tauri-plugin-tauribun";
+import type { Router } from "src-bun/router.ts";
+
+// Create a typed client that spawns and connects to the Bun server
+// Replace "bun-server" with the name of the binary you added to tauri.conf.json
+const client = createClient<Router>("bun-server");
+
+// You can call the oRPC client directly:
+const response = await client.orpc.greet({ name: "World" });
+console.log(response.greeting); // "Hello, World!"
+
+// And you can use TanStack Query with the oRPC client:
+const orpc = createTanstackQueryUtils(client.orpc);
 
 function App() {
   // Query example
@@ -181,6 +225,10 @@ function App() {
   );
 }
 ```
+
+## Examples
+
+See the [examples](./examples) for more complete working implementations.
 
 ## FAQ
 

@@ -105,21 +105,20 @@ jobs:
         with:
           tag_name: v${{ needs.check-version.outputs.version }}
           name: v${{ needs.check-version.outputs.version }}
+          prerelease: ${{ contains(needs.check-version.outputs.version, '-') }}
+          draft: false
+          generate_release_notes: true
           body: |
-            ## tauri-plugin-tauribun ${{ needs.check-version.outputs.version }}
-
             ### Installation
 
-            **NPM:**
+            **NPM**
             ```bash
             bun add tauri-plugin-tauribun@${{ needs.check-version.outputs.version }}
             ```
 
-            **Cargo:**
+            **Cargo**
             ```toml
             tauri-plugin-tauribun = "${{ needs.check-version.outputs.version }}"
             ```
-          draft: false
-          prerelease: ${{ contains(needs.check-version.outputs.version, '-') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -21,7 +21,7 @@
     "typescript": "5.9.3"
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx,json,jsonc,css,md}": "biome check --write",
+    "*.{js,jsx,ts,tsx,json,jsonc,css}": "biome check --write",
     "*.rs": "cargo fmt --"
   },
   "workspaces": [
