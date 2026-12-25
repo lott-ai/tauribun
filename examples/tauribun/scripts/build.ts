@@ -18,7 +18,7 @@ const workspaceRoot = path.resolve(import.meta.dir, "../../..");
 const targetDebugBinaries = path.join(workspaceRoot, "target/debug/binaries");
 const srcTauriBinaries = path.join(import.meta.dir, "../src-tauri/binaries");
 
-function isSupportedTarget(target: string): target is Build.Target {
+function isSupportedTarget(target: string): target is Build.CompileTarget {
   if (!["darwin", "linux", "win32"].includes(process.platform)) return false;
   if (!["x64", "arm64"].includes(process.arch)) return false;
   if ("bun-windows-arm64" === target) return false;
@@ -52,7 +52,7 @@ async function buildBunSidecar() {
   }
 
   const nodeEnv =
-    (process.env.NODE_ENV ?? watch) ? "development" : "production";
+    process.env.NODE_ENV ?? (watch ? "development" : "production");
 
   // Build to src-tauri/binaries for bundling
   const result = await Bun.build({
@@ -60,6 +60,12 @@ async function buildBunSidecar() {
     compile: {
       target,
       outfile: path.join(srcTauriBinaries, outfile),
+      // Release builds are compiled to machine code, and the parts of Bun that
+      // the sidecar never uses are removed. This makes it about half the size
+      // and faster to start. Both options are experimental in Bun 1.5.
+      // https://bun.com/docs/compiler/size
+      aot: !watch,
+      trim: !watch,
     },
     define: {
       "process.env.NODE_ENV": JSON.stringify(nodeEnv),

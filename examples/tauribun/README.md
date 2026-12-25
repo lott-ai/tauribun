@@ -8,7 +8,7 @@ This example demonstrates how to integrate `tauri-plugin-tauribun` to enable com
 
 ## Prerequisites
 
-- [Bun](https://bun.sh) v1.3.6 or later
+- [Bun](https://bun.sh) v1.5.0 or later
 - [Rust](https://www.rust-lang.org/tools/install) (for Tauri)
 - Platform-specific dependencies for [Tauri](https://v2.tauri.app/start/prerequisites/)
 

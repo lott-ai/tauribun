@@ -1,7 +1,6 @@
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useRef } from "react";
-import type { Router } from "src-bun/router";
 import { createClient } from "tauri-plugin-tauribun";
 
 import { Button } from "@/components/ui/button";
@@ -15,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import type { Router } from "../src-bun/router";
 
 const client = createClient<Router>("bun-server");
 const orpc = createTanstackQueryUtils(client.orpc);

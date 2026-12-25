@@ -29,7 +29,10 @@ if (!esmResult.success) {
 const tscResult = Bun.spawnSync([
   "bunx",
   "tsc",
+  "--ignoreConfig",
   "src/index.ts",
+  "--types",
+  "bun,node",
   "--declaration",
   "--emitDeclarationOnly",
   "--outDir",

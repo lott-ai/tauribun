@@ -58,6 +58,8 @@ Compile your Bun backend to an executable binary and add it to your Tauri config
 }
 ```
 
+With Bun 1.5 or later, use `bun compile --trim` in `beforeBuildCommand` instead of `bun build --compile` for a sidecar that is about half the size and starts faster. Both features are [experimental](https://bun.com/docs/compiler/size), so test the compiled binary before you ship it.
+
 ## Usage
 
 ### Server (Bun Sidecar)
