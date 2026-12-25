@@ -52,7 +52,7 @@ async function buildBunSidecar() {
   }
 
   const nodeEnv =
-    (process.env.NODE_ENV ?? watch) ? "development" : "production";
+    process.env.NODE_ENV ?? (watch ? "development" : "production");
 
   // Build to src-tauri/binaries for bundling
   const result = await Bun.build({
