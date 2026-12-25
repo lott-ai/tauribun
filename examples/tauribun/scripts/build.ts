@@ -18,7 +18,7 @@ const workspaceRoot = path.resolve(import.meta.dir, "../../..");
 const targetDebugBinaries = path.join(workspaceRoot, "target/debug/binaries");
 const srcTauriBinaries = path.join(import.meta.dir, "../src-tauri/binaries");
 
-function isSupportedTarget(target: string): target is Build.Target {
+function isSupportedTarget(target: string): target is Build.CompileTarget {
   if (!["darwin", "linux", "win32"].includes(process.platform)) return false;
   if (!["x64", "arm64"].includes(process.arch)) return false;
   if ("bun-windows-arm64" === target) return false;

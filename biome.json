@@ -1,12 +1,17 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "includes": ["**", "!packages/tauri-plugin-tauribun/permissions/*"]
+    "includes": [
+      "**",
+      "!packages/tauri-plugin-tauribun/permissions/*",
+      "!**/*.md",
+      "!**/*.yml"
+    ]
   },
   "assist": {
     "enabled": true,
     "actions": {
-      "recommended": true,
+      "preset": "recommended",
       "source": {
         "organizeImports": {
           "level": "on",
@@ -32,16 +37,16 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "suspicious": {
-        "recommended": true,
+        "preset": "recommended",
         "noExplicitAny": "error"
       },
       "a11y": {
         "noStaticElementInteractions": "off"
       },
       "style": {
-        "recommended": true,
+        "preset": "recommended",
         "noNonNullAssertion": "off",
         "useTemplate": "error",
         "noParameterAssign": "error",
@@ -56,7 +61,7 @@
         "noUselessElse": "error"
       },
       "correctness": {
-        "recommended": true,
+        "preset": "recommended",
         "noUnusedVariables": "error",
         "noUnusedImports": "error"
       },
