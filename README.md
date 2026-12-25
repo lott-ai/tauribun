@@ -127,6 +127,8 @@ Compile your Bun backend to an executable binary and add it to your Tauri config
 }
 ```
 
+With Bun 1.5 or later, use `bun compile --trim` in `beforeBuildCommand` instead of `bun build --compile` for a sidecar that is about half the size and starts faster. Both features are [experimental](https://bun.com/docs/compiler/size), so test the compiled binary before you ship it.
+
 You can also extract the build command to a script (see [examples/tauribun/scripts/build.ts](./examples/tauribun/scripts/build.ts)).
 
 ### Create the Backend server
@@ -238,7 +240,7 @@ Bun can compile TypeScript directly to a single executable binary. This means:
 
 - No Node.js runtime needed on the user's machine
 - Fast startup time (~10ms)
-- Small binary size (~50MB)
+- Small binary size (~75MB on Linux with `bun compile --trim`)
 - Full access to Bun's APIs (file system, SQLite, HTTP, etc.)
 
 ### Why oRPC over stdio?

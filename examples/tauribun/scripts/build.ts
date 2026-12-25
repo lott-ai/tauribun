@@ -60,6 +60,12 @@ async function buildBunSidecar() {
     compile: {
       target,
       outfile: path.join(srcTauriBinaries, outfile),
+      // Release builds are compiled to machine code, and the parts of Bun that
+      // the sidecar never uses are removed. This makes it about half the size
+      // and faster to start. Both options are experimental in Bun 1.5.
+      // https://bun.com/docs/compiler/size
+      aot: !watch,
+      trim: !watch,
     },
     define: {
       "process.env.NODE_ENV": JSON.stringify(nodeEnv),
