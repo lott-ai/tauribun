@@ -70,7 +70,7 @@ This architecture keeps your Rust code minimal (just the Tauri plugin) while all
 ### Prerequisites
 
 - [Bun](https://bun.sh/) (v1.3.6 or later)
-- [Rust](https://rustup.rs/) (v1.77.2 or later)
+- [Rust](https://rustup.rs/) (v1.92 or later)
 - [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
 
 ### Quick Start

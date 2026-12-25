@@ -17,7 +17,7 @@ Thank you for your interest in contributing to Tauribun! This guide will help yo
 Before you begin, ensure you have the following installed:
 
 - [Bun](https://bun.sh/) (v1.3.6 or later)
-- [Rust](https://rustup.rs/) (v1.77.2 or later)
+- [Rust](https://rustup.rs/) (v1.92 or later)
 - Platform-specific dependencies for Tauri:
   - **macOS:** Xcode Command Line Tools
   - **Windows:** Microsoft Visual Studio C++ Build Tools
